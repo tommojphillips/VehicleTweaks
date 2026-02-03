@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{D1D4555E-2430-5FE5-D655-54E78722BE0B}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>VehicleTweaks</RootNamespace>
+    <AssemblyName>VehicleTweaks</AssemblyName>
+    <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile>Unity Full v3.5</TargetFrameworkProfile>
+    <LangVersion>13</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <DefineConstants>DEBUG</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>13</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <Optimize>true</Optimize>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>13</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony">
+      <HintPath>F:\SteamLibrary\steamapps\common\My Summer Car\mysummercar_Data\Managed\0Harmony.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>F:\SteamLibrary\steamapps\common\My Winter Car\mywintercar_Data\Managed\Assembly-CSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="Assembly-UnityScript-firstpass">
+      <HintPath>F:\SteamLibrary\steamapps\common\My Summer Car\mysummercar_Data\Managed\Assembly-UnityScript-firstpass.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="cInput">
+      <HintPath>F:\SteamLibrary\steamapps\common\My Summer Car\mysummercar_Data\Managed\cInput.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System">
+      <HintPath>F:\SteamLibrary\steamapps\common\My Summer Car\mysummercar_Data\Managed\System.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>F:\SteamLibrary\steamapps\common\My Winter Car\mywintercar_Data\Managed\UnityEngine.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MSCLoader">
+      <HintPath>F:\SteamLibrary\steamapps\common\My Winter Car\mywintercar_Data\Managed\MSCLoader.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="PlayMaker">
+      <HintPath>F:\SteamLibrary\steamapps\common\My Winter Car\mywintercar_Data\Managed\PlayMaker.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>F:\SteamLibrary\steamapps\common\My Summer Car\mysummercar_Data\Managed\UnityEngine.UI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="VehicleTweaks\Corris.cs" />
+    <Compile Include="VehicleTweaks\DrivetrainPatches.cs" />
+    <Compile Include="VehicleTweaks\Extentions.cs" />
+    <Compile Include="VehicleTweaks\Gifu.cs" />
+    <Compile Include="VehicleTweaks\Kekmet.cs" />
+    <Compile Include="VehicleTweaks\PushVehicle.cs" />
+    <Compile Include="VehicleTweaks\VehicleTweaksMod.cs" />
+    <Compile Include="VehicleTweaks\Properties\AssemblyInfo.cs" />
+    <Compile Include="VehicleTweaks\Sorbet.cs" />
+    <Compile Include="VehicleTweaks\Taxi.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <PropertyGroup>
+    <MSC_DIR>NONE</MSC_DIR>
+    <MWC_DIR>F:\SteamLibrary\steamapps\common\My Winter Car\Mods</MWC_DIR>
+    <PostBuildEvent>
+IF "$(MSC_DIR)" == "" (
+  GOTO mwc
+)
+IF "$(MSC_DIR)" == "NONE" (
+  GOTO mwc
+)
+IF NOT EXIST "$(MSC_DIR)" (
+  ECHO Error. mods dir not found. update MSC_DIR Property in .csproj file.
+  GOTO mwc
+)
+
+ECHO $(ProjectName) -^&gt; $(MSC_DIR)\$(TargetName).dll
+COPY "$(TargetPath)" "$(MSC_DIR)" /y &gt;nul
+
+IF /i "$(ConfigurationName)" == "debug" (
+  GOTO msc_dbg
+)
+IF /i "$(ConfigurationName)" == "upd_ver_debug" (
+  GOTO msc_dbg
+)
+
+GOTO mwc
+
+:msc_dbg
+IF EXIST "$(MSC_DIR)\debug.bat" (
+  ECHO $(ProjectName) -^&gt; $(MSC_DIR)\$(TargetName).pdb
+  COPY "$(TargetDir)$(TargetName).pdb" "$(MSC_DIR)" &gt;nul
+  CD "$(MSC_DIR)"
+  CALL "$(MSC_DIR)\debug.bat"
+  DEL "$(MSC_DIR)\$(TargetName).pdb" /q &gt;nul
+) ELSE (
+  ECHO Error. $(MSC_DIR)\debug.bat not found. Are you in Debug mode?
+)
+
+:mwc
+IF "$(MWC_DIR)" == "" (
+  GOTO done
+)
+IF "$(MWC_DIR)" == "NONE" (
+  GOTO done
+)
+IF NOT EXIST "$(MWC_DIR)" (
+  ECHO Error. mwc mods dir not found. update MWC_DIR Property in .csproj file.
+  GOTO done
+)
+
+ECHO $(ProjectName) -^&gt; $(MWC_DIR)\$(TargetName).dll
+COPY "$(TargetPath)" "$(MWC_DIR)" /y &gt;nul
+
+IF /i "$(ConfigurationName)" == "debug" (
+  GOTO mwc_dbg
+)
+IF /i "$(ConfigurationName)" == "upd_ver_debug" (
+  GOTO mwc_dbg
+)
+
+GOTO done
+
+:mwc_dbg
+IF EXIST "$(MWC_DIR)\debug.bat" (
+  ECHO $(ProjectName) -^&gt; $(MWC_DIR)\$(TargetName).pdb
+  COPY "$(TargetName).pdb" "$(MWC_DIR)" &gt;nul
+  CD "$(MWC_DIR)"
+  CALL "$(MWC_DIR)\debug.bat"
+  DEL "$(MWC_DIR)\$(TargetName).pdb" /q &gt;nul
+) ELSE (
+  ECHO Error. $(MWC_DIR)\debug.bat not found. Are you in Debug mode?
+)
+
+:done
+EXIT /b 0</PostBuildEvent>
+  </PropertyGroup>
+</Project>
