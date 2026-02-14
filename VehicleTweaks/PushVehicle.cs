@@ -9,6 +9,11 @@ using UnityEngine;
 namespace VehicleTweaks;
 
 public class PushVehicle : MonoBehaviour {
+    enum Mode {
+        Directional,
+        Linear,
+    }
+
     public Collider set_pushing_collider;
     public Collider set_driving_collider;
     public string vehicle_name;
@@ -18,7 +23,7 @@ public class PushVehicle : MonoBehaviour {
     public string drive_trigger_state;
     public PlayMakerFSM player_trigger_fsm;
     public string player_trigger_state;
-    public float force;
+    public static float force;
 
     FsmBool gui_use;
     FsmString gui_text;
@@ -38,9 +43,10 @@ public class PushVehicle : MonoBehaviour {
     Axles axles;
 
     float input;
-    float wheel_friction_torque;
-    float scaled_force;
+    float input1;
+    float input2;
     Vector3 force_vector;
+    Mode mode;
 
     public void Start() {
         gui_use = PlayMakerGlobals.Instance.Variables.FindFsmBool("GUIuse");
@@ -58,6 +64,8 @@ public class PushVehicle : MonoBehaviour {
         character_controller = player.GetComponent<CharacterController>();
         character_motor = player.GetComponent<CharacterMotor>();
         character_input = player.GetComponent<FPSInputController>();
+        
+        mode = Mode.Linear;
     }
 
     public void Update() {
@@ -71,12 +79,11 @@ public class PushVehicle : MonoBehaviour {
                 gui_text.Value = "Start Pushing Vehicle";
             }
             if (Input.GetMouseButtonDown(0)) {
-                pushing_vehicle = !pushing_vehicle;
                 if (pushing_vehicle) {
-                    enter_pushing_mode();
+                    exit_pushing_mode();
                 }
                 else {
-                    exit_pushing_mode();
+                    enter_pushing_mode();
                 }
             }
         }
@@ -88,8 +95,8 @@ public class PushVehicle : MonoBehaviour {
 
         if (pushing_vehicle) {
             if (cInput.GetButtonDown("DrivingMode")) {
-                pushing_vehicle = false;
                 exit_pushing_mode();
+                return;
             }
 
             if (UnifiedRaycast.GetHitInteraction(set_driving_collider)) {
@@ -98,9 +105,9 @@ public class PushVehicle : MonoBehaviour {
                 gui_text.Value = "Jump in Drivers seat";
 
                 if (Input.GetMouseButtonDown(0)) {
-                    pushing_vehicle = false;
                     exit_pushing_mode();
                     enter_driving_mode();
+                    return;
                 }
             }
             else if (interaction1) {
@@ -109,29 +116,44 @@ public class PushVehicle : MonoBehaviour {
                 gui_text.Value = "";
             }
 
-            wheel_friction_torque = 0;
-            for (int i = 0; i < axles.allWheels.Length; ++i) {
-                Wheel w = axles.allWheels[i];
-                float rolling_resistance_torque = w.normalForce * w.rollingFrictionCoefficient * w.radius;
-                wheel_friction_torque += (w.brakeFrictionTorque * 2f * w.brake) + (w.handbrakeFrictionTorque * 2f * w.handbrake) + rolling_resistance_torque + w.wheelFrictionTorque;
+            //input = cInput.GetAxis("PlayerVertical");
+            input1 = cInput.GetAxis("Throttle");
+            if (input1 == 0f) {
+                input1 = cInput.GetButton("ThrottleOn") ? 1f : 0f;
             }
 
-            //input = cInput.GetAxis("PlayerVertical");
-            input = cInput.GetAxis("Throttle");
-            if (input == 0) {
-                input = cInput.GetButton("ThrottleOn") ? 1 : 0;
+            input2 = -cInput.GetAxis("Brake");
+            if (input2 == 0f) {
+                input2 = cInput.GetButton("BrakeOn") ? -1f : 0f;
             }
-            
+
             float forward_speed = Vector3.Dot(rb.velocity, rb.transform.forward);
             float t = Mathf.InverseLerp(max_speed.Value, 0f, Mathf.Abs(forward_speed));
-            scaled_force = force * t;
-            if (scaled_force <= wheel_friction_torque) {
-                input = 0;
-            }
+            switch (mode) {
+                case Mode.Directional:
+                    float dot = Vector3.Dot(player.transform.forward, transform.forward);
+                    input = input1 * Mathf.Sign(dot);
+                    controller.brakeAxis = "Brake";
+                    break;
 
-            float dot = Vector3.Dot(player.transform.forward, transform.forward);
-            float dir = Mathf.Sign(dot);
-            force_vector = scaled_force * transform.forward * input * dir;
+                default:
+                case Mode.Linear:
+                    if (forward_speed > 0.5f) {
+                        input = (input1);
+                        controller.brakeAxis = "Brake";
+                    }
+                    else if (forward_speed < -0.5f) {
+                        input = (input2);
+                        controller.brakeAxis = "Throttle";
+                    }
+                    else {
+                        input = (input1 + input2);
+                        controller.brakeAxis = "None";
+                    }
+                    break;
+            }
+            
+            force_vector = transform.forward * force * t * input;
         }
     }
     public void FixedUpdate() {
@@ -147,6 +169,7 @@ public class PushVehicle : MonoBehaviour {
         player_trigger_fsm.switchState(player_trigger_state);
     }
     private void enter_pushing_mode() {
+        pushing_vehicle = true;
         controller.steerAxis = "Horizontal";
         controller.shiftUpButton = "ShiftUp";
         controller.shiftDownButton = "ShiftDown";
@@ -166,6 +189,7 @@ public class PushVehicle : MonoBehaviour {
 #endif
     }
     private void exit_pushing_mode() {
+        pushing_vehicle = false;
         controller.steerAxis = "None";
         controller.shiftUpButton = "None";
         controller.shiftDownButton = "None";
