@@ -5,6 +5,62 @@ using UnityEngine;
 
 namespace VehicleTweaks;
 
+public static class Door {
+
+    public static void openDoor(Transform door, float min, float max) {
+        FixedJoint door_lock = door.GetComponent<FixedJoint>();
+        if (door_lock != null) {
+            Transform.DestroyImmediate(door_lock);
+        }
+        HingeJoint door_hinge = door.GetComponent<HingeJoint>();
+        if (door_hinge != null) {
+            door_hinge.limits = new JointLimits() { 
+                max = max,
+                min = min
+            };
+        }
+    }
+}
+public static class SaveLoad {
+    /* Load extentions */
+    
+    public static T load<T>(string name) where T : new() {
+        return MSCLoader.SaveLoad.ReadValue<T>(VehicleTweaksMod.mod, name);
+    }
+    public static float load(string name, float min, float max) {
+        if (MSCLoader.SaveLoad.ValueExists(VehicleTweaksMod.mod, name)) {
+            float f = MSCLoader.SaveLoad.ReadValue<float>(VehicleTweaksMod.mod, name);
+            if (f < min) {
+                return min;
+            }
+            else if (f > max) {
+                return max;
+            }
+            else {
+                return f;
+            }
+        }
+        return 0;
+    }
+
+    /* Save extentions */
+
+    public static void save(this FsmFloat fsm_float, string name) {
+        if (fsm_float == null) {
+            return;
+        }
+        MSCLoader.SaveLoad.WriteValue<float>(VehicleTweaksMod.mod, name, fsm_float.Value);
+    }
+    public static void save(this FsmBool fsm_bool, string name) {
+        if (fsm_bool == null) {
+            return;
+        }
+        MSCLoader.SaveLoad.WriteValue<bool>(VehicleTweaksMod.mod, name, fsm_bool.Value);
+    }
+    public static void save<T>(this T value, string name) where T : new() {
+        MSCLoader.SaveLoad.WriteValue<T>(VehicleTweaksMod.mod, name, value);
+    }
+}
 public static class Extentions {
     private readonly static MethodInfo forceFsmState = typeof(Fsm).GetMethod("SwitchState", BindingFlags.Instance | BindingFlags.NonPublic);
     private readonly static FieldInfo engineAngularVelo = typeof(Drivetrain).GetField("engineAngularVelo", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -49,16 +105,16 @@ public static class Extentions {
 
     /* Load Var */
     
-    public static bool find_var<T>(string parent, string gameobject, string playmaker, string var, out T t) where T : class, new() {
+    public static bool findVar<T>(string parent, string gameobject, string playmaker, string var, out T t) where T : class, new() {
         GameObject g = GameObject.Find(parent);
         if (g == null) {
             ModConsole.Log($"[VehicleTweaks] Could not find parent GameObject: {parent}");
             t = null;
             return false;
         }
-        return find_var(g.transform, gameobject, playmaker, var, out t);
+        return findVar(g.transform, gameobject, playmaker, var, out t);
     }
-    public static bool find_var<T>(Transform parent, string gameobject, string playmaker, string var, out T t) where T : class, new() {
+    public static bool findVar<T>(Transform parent, string gameobject, string playmaker, string var, out T t) where T : class, new() {
         if (parent == null) {
             ModConsole.Log($"[VehicleTweaks] Could not find var: {gameobject}.{playmaker}.{var}. parent was null.");
             t = null;
@@ -70,45 +126,45 @@ public static class Extentions {
             t = null;
             return false;
         }
-        return find_var(g.gameObject, playmaker, var, out t);
+        return findVar(g.gameObject, playmaker, var, out t);
     }
-    public static bool find_var<T>(GameObject parent, string gameobject, string playmaker, string var, out T t) where T : class, new() {
+    public static bool findVar<T>(GameObject parent, string gameobject, string playmaker, string var, out T t) where T : class, new() {
         if (parent == null) {
             ModConsole.Log($"[VehicleTweaks] Could not find var: {gameobject}.{playmaker}.{var}. parent was null.");
             t = null;
             return false;
         }
-        return find_var(parent.transform, gameobject, playmaker, var, out t);
+        return findVar(parent.transform, gameobject, playmaker, var, out t);
     }
     
-    public static bool find_var<T>(string gameobject, string playmaker, string var, out T t) where T : class, new() {
+    public static bool findVar<T>(string gameobject, string playmaker, string var, out T t) where T : class, new() {
         GameObject g = GameObject.Find(gameobject);
         if (g == null) {
             ModConsole.Log($"[VehicleTweaks] Could not find var: {gameobject}.{playmaker}.{var}. could not find gameobject.");
             t = null;
             return false;
         }
-        return find_var(g, playmaker, var, out t);
+        return findVar(g, playmaker, var, out t);
     }
-    public static bool find_var<T>(Transform transform, string playmaker, string var, out T t) where T : class, new() {
+    public static bool findVar<T>(Transform transform, string playmaker, string var, out T t) where T : class, new() {
         if (transform == null) {
             ModConsole.Log($"[VehicleTweaks] Could not find var: {playmaker}.{var}. transform was null.");
             t = null;
             return false;
         }
         PlayMakerFSM fsm = transform.GetPlayMaker(playmaker);
-        return find_var(fsm, var, out t);
+        return findVar(fsm, var, out t);
     }
-    public static bool find_var<T>(GameObject gameobject, string playmaker, string var, out T t) where T : class, new() {
+    public static bool findVar<T>(GameObject gameobject, string playmaker, string var, out T t) where T : class, new() {
         if (gameobject == null) {
             ModConsole.Log($"[VehicleTweaks] Could not find var: {playmaker}.{var}. gameobject was null.");
             t = null;
             return false;
         }
-        return find_var(gameobject.transform, playmaker, var, out t);
+        return findVar(gameobject.transform, playmaker, var, out t);
     }
     
-    public static bool find_var<T>(PlayMakerFSM playmaker, string var, out T t) where T : class, new() {
+    public static bool findVar<T>(this PlayMakerFSM playmaker, string var, out T t) where T : class, new() {
         if (playmaker == null) {
             ModConsole.Log($"[VehicleTweaks] Could not find var: {var}. playmaker was null.");
             t = null;
@@ -120,50 +176,5 @@ public static class Extentions {
             return false;
         }
         return true;
-    }
-
-    /* Load extentions */
-
-    public static void load(this FsmFloat fsm_float, string name) {
-        if (fsm_float == null) {
-            return;
-        }
-        if (SaveLoad.ValueExists(VehicleTweaksMod.mod, name)) {
-            fsm_float.Value = SaveLoad.ReadValue<float>(VehicleTweaksMod.mod, name);
-        }
-    }
-    public static void load(this FsmBool fsm_bool, string name) {
-        if (fsm_bool == null) {
-            return;
-        }
-        if (SaveLoad.ValueExists(VehicleTweaksMod.mod, name)) {
-            fsm_bool.Value = SaveLoad.ReadValue<bool>(VehicleTweaksMod.mod, name);
-        }
-    }
-    public static void load<T>(this T value, string name) where T : new() {
-        if (SaveLoad.ValueExists(VehicleTweaksMod.mod, name)) {
-            value = SaveLoad.ReadValue<T>(VehicleTweaksMod.mod, name);
-        }
-    }
-    public static void load_or_default<T>(string name, out T value) where T : new() {
-        value = SaveLoad.ReadValue<T>(VehicleTweaksMod.mod, name);
-    }
-
-    /* Save extentions */
-
-    public static void save(this FsmFloat fsm_float, string name) {
-        if (fsm_float == null) {
-            return;
-        }
-        SaveLoad.WriteValue<float>(VehicleTweaksMod.mod, name, fsm_float.Value);
-    }
-    public static void save(this FsmBool fsm_bool, string name) {
-        if (fsm_bool == null) {
-            return;
-        }
-        SaveLoad.WriteValue<bool>(VehicleTweaksMod.mod, name, fsm_bool.Value);
-    }
-    public static void save<T>(this T value, string name) where T : new() {
-        SaveLoad.WriteValue<T>(VehicleTweaksMod.mod, name, value);
     }
 }
