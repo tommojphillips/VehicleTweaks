@@ -3,6 +3,7 @@ using MSCLoader;
 
 using static UnityEngine.GUI;
 using static UnityEngine.GUILayout;
+using System.Reflection;
 
 namespace VehicleTweaks;
 
@@ -21,7 +22,13 @@ public class VehicleTweaksMod : Mod {
     public Sorbet sorbet;
     public Taxi taxi;
 
+    public bool debugUI;
+
     public override void ModSetup() {
+        if (!checkAssemblyCSharp()) {
+            throw new System.Exception("Assembly-CSharp.dll unmodified. Reinstall VehicleTweaks");
+        }
+
         SetupFunction(Setup.OnLoad, Mod_OnLoad);
         SetupFunction(Setup.OnSave, Mod_OnSave);
         SetupFunction(Setup.Update, Mod_Update);
@@ -32,6 +39,7 @@ public class VehicleTweaksMod : Mod {
 
     private void Mod_OnLoad() {
         mod = this;
+
         sorbet = new Sorbet();
         corris = new Corris();
         taxi = new Taxi();
@@ -46,10 +54,10 @@ public class VehicleTweaksMod : Mod {
         taxi.save();
     }
     private void Mod_ModSettings() {
-        player_push_force = Settings.AddSlider("player_push_force", "Player Push Force", 0f, 5000f, 1500f, on_player_push_force_changed, 0);
+        player_push_force = Settings.AddSlider("player_push_force", "Player Push Force", 0f, 5000f, 1500f, onPlayerPushForceChanged, 0);
     }
     private void Mod_ModSettingsLoaded() {
-        on_player_push_force_changed();
+        onPlayerPushForceChanged();
     }
     private void Mod_Update() {
         if (Input.GetKeyDown(KeyCode.L)) {
@@ -62,9 +70,13 @@ public class VehicleTweaksMod : Mod {
             Mod_OnSave();
             ModConsole.Log("[VehicleTweaks] saved state");
         }
+        if (Input.GetKeyDown(KeyCode.U)) {
+            debugUI = !debugUI;
+        }
     }
     private void Mod_Gui() {
-        using (new AreaScope(new Rect((Screen.width / 2) - (600 / 2), 0, 600, 500), ""))
+        if (!debugUI) return;
+        using (new AreaScope(new Rect((Screen.width / 2) - (800 / 2), 0, 800, 500), ""))
         using (new HorizontalScope("box")) {
             using (new VerticalScope("box")) {
                 Label($"Starter:\t\t{corris.starter_fsm.ActiveStateName}");
@@ -79,10 +91,12 @@ public class VehicleTweaksMod : Mod {
                 Label($"Shut off:\t\t{corris.shut_off.Value}");
                 Label($"RPM:\t\t{corris.drivetrain.rpm}");
                 Label($"Torque:\t\t{corris.drivetrain.torque}");
-                Label($"Net torque: {corris.drivetrain.getNetTorque()}");
+                Label($"Net torque:\t{corris.drivetrain.getNetTorque()}");
                 Label($"Max Net torque:\t{corris.drivetrain.maxNetTorque}");
                 Label($"Idle Net torque:\t{corris.drivetrain.getIdleNetTorque()}");
                 Label($"Friction torque:\t{corris.drivetrain.frictionTorque}");
+            }
+            using (new VerticalScope("box")) {
                 Label($"Engine friction factor:\t{corris.drivetrain.engineFrictionFactor}");
                 Label($"Clutch drag impluse:\t{corris.drivetrain.clutchDragImpulse}");
                 Label($"Net torque impluse:\t{corris.drivetrain.getNetTorqueImpulse()}");
@@ -93,12 +107,19 @@ public class VehicleTweaksMod : Mod {
         }
     }
 
-    private void on_player_push_force_changed() {
-        if (corris != null && corris.push_vehicle != null) {
-            corris.push_vehicle.force = player_push_force.GetValue();
+    private bool checkAssemblyCSharp() {
+        try {
+            FieldInfo f0 = typeof(Drivetrain).GetField("ignition", BindingFlags.Instance | BindingFlags.Public);
+            FieldInfo f1 = typeof(Drivetrain).GetField("stopStartEngine", BindingFlags.Instance | BindingFlags.Public);
+            FieldInfo f2 = typeof(Drivetrain).GetField("startEngineRPM", BindingFlags.Instance | BindingFlags.Public);
+            FieldInfo f3 = typeof(Drivetrain).GetField("startEngineTorque", BindingFlags.Instance | BindingFlags.Public);
+            return f0 != null && f1 != null && f2 != null && f3 != null;
         }
-        if (sorbet != null && sorbet.push_vehicle != null) {
-            sorbet.push_vehicle.force = player_push_force.GetValue();
+        catch {
+            return false;
         }
+    }
+    private void onPlayerPushForceChanged() {
+        PushVehicle.force = player_push_force.GetValue();
     }
 }
