@@ -3,6 +3,7 @@ using UnityEngine;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 using MSCLoader;
+
 using static VehicleTweaks.Extentions;
 
 namespace VehicleTweaks;
@@ -23,8 +24,8 @@ public class Taxi {
     public PlayMakerFSM starter;
     public GameObject engine;
 
-    internal GameObject gameObject;
-    internal Transform transform;
+    public GameObject gameObject;
+    public Transform transform;
 
     public bool ignitionOn => acc != null && acc.Value;
     public bool engineOn => engine != null && engine.activeInHierarchy;
@@ -45,55 +46,57 @@ public class Taxi {
 
         cooling.GetState("Init").GetAction<GetFsmFloat>(0).Enabled = false;
 
-        find_var(cooling, "Temp", out engine_temp);
-        find_var(temp, "Data", "InteriorTemp", out interior_temp);
-        find_var(frosting, "Frost", out frost);
-        find_var(frosting, "Temp", out frost_temp);
-        find_var(freezing, "CutoffDoorleft", out freezing_door_left);
-        find_var(freezing, "CutoffDoorright", out freezing_door_right);
-        find_var(freezing, "CutoffRear", out freezing_rear);
-        find_var(freezing, "CutoffSideLeft", out freezing_side_left);
-        find_var(freezing, "CutoffSideRight", out freezing_side_right);
-        find_var(freezing, "CutoffWindshield", out freezing_windshield);
-        find_var(starter, "ACC", out acc);
+        cooling.findVar("Temp", out engine_temp);
+        findVar(temp, "Data", "InteriorTemp", out interior_temp);
+        frosting.findVar("Frost", out frost);
+        frosting.findVar("Temp", out frost_temp);
+        freezing.findVar("CutoffDoorleft", out freezing_door_left);
+        freezing.findVar("CutoffDoorright", out freezing_door_right);
+        freezing.findVar("CutoffRear", out freezing_rear);
+        freezing.findVar("CutoffSideLeft", out freezing_side_left);
+        freezing.findVar("CutoffSideRight", out freezing_side_right);
+        freezing.findVar("CutoffWindshield", out freezing_windshield);
+        starter.findVar("ACC", out acc);
 
-        frost.load("taxi_frost");
-        frost_temp.load("taxi_frost_temp");
-        freezing_door_left.load("taxi_freezing_door_left");
-        freezing_door_right.load("taxi_freezing_door_right");
-        freezing_rear.load("taxi_freezing_rear");
-        freezing_side_left.load("taxi_freezing_side_left");
-        freezing_side_right.load("taxi_freezing_side_right");
-        freezing_windshield.load("taxi_freezing_windshield");
-        engine_temp.load("taxi_engine_temp");
-        interior_temp.load("taxi_interior_temp");
+        frost.Value = SaveLoad.load("taxi_frost", 0f, 1f);
+        freezing_door_left.Value = SaveLoad.load("taxi_freezing_door_left", 0f, 1f);
+        freezing_door_right.Value = SaveLoad.load("taxi_freezing_door_right", 0f, 1f);
+        freezing_rear.Value = SaveLoad.load("taxi_freezing_rear", 0f, 1f);
+        freezing_side_left.Value = SaveLoad.load("taxi_freezing_side_left", 0f, 1f);
+        freezing_side_right.Value = SaveLoad.load("taxi_freezing_side_right", 0f, 1f);
+        freezing_windshield.Value = SaveLoad.load("taxi_freezing_windshield", 0f, 1f);
+
+        frost_temp.Value = SaveLoad.load("taxi_frost_temp", -200f, 200f);
+        interior_temp.Value = SaveLoad.load("taxi_interior_temp", -200f, 200f);
+        engine_temp.Value = SaveLoad.load("taxi_engine_temp", -200f, 200f);
         
-        load_or_default("taxi_acc", out bool acc_on);
+        bool acc_on = SaveLoad.load<bool>("taxi_acc");
         if (acc_on) {
             ignition.SendEvent("ACC");
         }
 
-        load_or_default("taxi_engine_on", out bool engine_on);
+        bool engine_on = SaveLoad.load<bool>("taxi_engine_on");
         if (engine_on) {
             ignition.StartCoroutine(instant_start());
         }
     }
     internal void save() {
-        frost.save("taxi_frost");
-        frost_temp.save("taxi_frost_temp");
-        freezing_door_left.save("taxi_freezing_door_left");
-        freezing_door_right.save("taxi_freezing_door_right");
-        freezing_rear.save("taxi_freezing_rear");
-        freezing_side_left.save("taxi_freezing_side_left");
-        freezing_side_right.save("taxi_freezing_side_right");
-        freezing_windshield.save("taxi_freezing_windshield");
-        engine_temp.save("taxi_engine_temp");
-        interior_temp.save("taxi_interior_temp");
-        ignitionOn.save("taxi_acc");
-        engineOn.save("taxi_engine_on");
+        SaveLoad.save(0, "taxi");
+        SaveLoad.save(frost, "taxi_frost");
+        SaveLoad.save(frost_temp, "taxi_frost_temp");
+        SaveLoad.save(freezing_door_left, "taxi_freezing_door_left");
+        SaveLoad.save(freezing_door_right, "taxi_freezing_door_right");
+        SaveLoad.save(freezing_rear, "taxi_freezing_rear");
+        SaveLoad.save(freezing_side_left, "taxi_freezing_side_left");
+        SaveLoad.save(freezing_side_right, "taxi_freezing_side_right");
+        SaveLoad.save(freezing_windshield, "taxi_freezing_windshield");
+        SaveLoad.save(engine_temp, "taxi_engine_temp");
+        SaveLoad.save(interior_temp, "taxi_interior_temp");
+        SaveLoad.save(ignitionOn, "taxi_acc");
+        SaveLoad.save(engineOn, "taxi_engine_on");
     }
 
-    internal IEnumerator instant_start() {
+    public IEnumerator instant_start() {
         ignition.SendEvent("ACC");
         yield return null;
         starter.switchState("Start engine");

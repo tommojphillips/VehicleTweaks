@@ -53,8 +53,9 @@
       <HintPath>F:\SteamLibrary\steamapps\common\My Summer Car\mysummercar_Data\Managed\0Harmony.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>F:\SteamLibrary\steamapps\common\My Winter Car\mywintercar_Data\Managed\Assembly-CSharp.dll</HintPath>
+    <Reference Include="Assembly-CSharp, Version=0.0.0.0, Culture=neutral, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>C:\Users\TJA\Downloads\Assembly-CSharp\Assembly-CSharp\bin\Release\Assembly-CSharp.dll</HintPath>
     </Reference>
     <Reference Include="Assembly-UnityScript-firstpass">
       <HintPath>F:\SteamLibrary\steamapps\common\My Summer Car\mysummercar_Data\Managed\Assembly-UnityScript-firstpass.dll</HintPath>
@@ -87,7 +88,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="VehicleTweaks\Corris.cs" />
-    <Compile Include="VehicleTweaks\DrivetrainPatches.cs" />
+    <Compile Include="VehicleTweaks\Debug.cs" />
     <Compile Include="VehicleTweaks\Extentions.cs" />
     <Compile Include="VehicleTweaks\Gifu.cs" />
     <Compile Include="VehicleTweaks\Kekmet.cs" />

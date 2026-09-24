@@ -24,6 +24,7 @@ public class PushVehicle : MonoBehaviour {
     public PlayMakerFSM player_trigger_fsm;
     public string player_trigger_state;
     public static float force;
+    public static float max_speed_factor;
 
     FsmBool gui_use;
     FsmString gui_text;
@@ -128,7 +129,7 @@ public class PushVehicle : MonoBehaviour {
             }
 
             float forward_speed = Vector3.Dot(rb.velocity, rb.transform.forward);
-            float t = Mathf.InverseLerp(max_speed.Value, 0f, Mathf.Abs(forward_speed));
+            float t = Mathf.InverseLerp(max_speed.Value * max_speed_factor, 0f, Mathf.Abs(forward_speed));
             switch (mode) {
                 case Mode.Directional:
                     float dot = Vector3.Dot(player.transform.forward, transform.forward);
