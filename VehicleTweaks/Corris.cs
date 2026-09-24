@@ -162,7 +162,10 @@ public class Corris {
         shut_off = starter_fsm.GetVariable<FsmBool>("ShutOff");
         starter_speed = starter_fsm.GetVariable<FsmFloat>("StarterSpeed");
         engine_temp = PlayMakerGlobals.Instance.Variables.GetFsmFloat("EngineTemp");
-        dash_light_oil_go = transform.Find("Simulation/Electricity/PowerON/DashLights/DashLightOil").gameObject;
+
+        /* new update added race variant? Now how to detect which one is in use currently? */
+        //dash_light_oil_go = transform.Find("Simulation/Electricity/PowerON/DashLights/DashLightOil").gameObject;
+
         starter_helper_fsm = starter.GetPlayMaker("StartHelp");
         start_help_state = starter_helper_fsm.GetState("State 1");
         
@@ -349,7 +352,7 @@ public class Corris {
         return true;
     }
     private bool prepare_starting() {
-        dash_light_oil_go.SetActive(false);
+        //dash_light_oil_go.SetActive(false);
         engine_go.SetActive(true);
         starter_helper_fsm.enabled = true;
         return true;
